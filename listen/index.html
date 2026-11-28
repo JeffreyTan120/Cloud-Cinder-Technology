@@ -702,6 +702,33 @@ a.primary{display:block;text-align:center;text-decoration:none;color:#1a1209}
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && joined) { syncClock(3).then(() => { seekAt = 0; tick(); }).catch(() => {}); }
   });
+
+  async function sameWifi() {
+    const { pc } = await connectFar();
+    try {
+      const stats = await pc.getStats();
+      let pair = null;
+      stats.forEach(s => { if (s.type === 'transport' && s.selectedCandidatePairId) pair = stats.get(s.selectedCandidatePairId); });
+      if (!pair) stats.forEach(s => { if (s.type === 'candidate-pair' && s.state === 'succeeded' && (s.nominated || s.selected) && !pair) pair = s; });
+      const remote = pair && stats.get(pair.remoteCandidateId);
+      const ip = remote && (remote.address || remote.ip);
+      return !!remote && remote.candidateType === 'host' && ip === lanHost;
+    } finally {
+      try { pc.close(); } catch (e) {}
+    }
+  }
+  if (far && lanUrl) {
+    $('joinBtn').disabled = true;
+    $('joinBtn').textContent = 'Finding the best way in…';
+    withTimeout(sameWifi(), 8000).then(near => {
+      if (near) { location.replace(lanUrl); return; }
+      $('joinBtn').disabled = false;
+      $('joinBtn').textContent = 'Join';
+    }, () => {
+      $('joinBtn').disabled = false;
+      $('joinBtn').textContent = 'Join';
+    });
+  }
 })();
 </script>
 </body>
