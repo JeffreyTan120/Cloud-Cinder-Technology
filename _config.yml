@@ -2,3 +2,5 @@ exclude:
   - tools
   - "*.md"
   - "*.py"
+include:
+  - .well-known

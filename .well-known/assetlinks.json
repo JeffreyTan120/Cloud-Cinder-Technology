@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.cloudcinder.musicplayer",
+      "sha256_cert_fingerprints": [
+        "12:3B:4B:55:3A:A2:79:85:37:A9:51:C6:57:FD:F0:70:EC:B6:2D:9F:5F:39:02:D7:FC:52:4B:98:17:8D:76:31"
+      ]
+    }
+  }
+]
