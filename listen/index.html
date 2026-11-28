@@ -69,6 +69,8 @@ svg{width:26px;height:26px;fill:currentColor}
 .small{font-size:13.5px;line-height:1.5}
 .tag{display:inline-block;padding:0 7px;border-radius:6px;background:rgba(255,255,255,.1);color:var(--ink);font-size:12.5px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.dots i,#light{animation:none}}
+a.leave{text-align:center;text-decoration:none;color:var(--dim)}
+a.primary{display:block;text-align:center;text-decoration:none;color:#1a1209}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -86,6 +88,7 @@ svg{width:26px;height:26px;fill:currentColor}
       <label for="name">Your name (the host sees it)</label>
       <input id="name" maxlength="40" autocomplete="nickname" placeholder="Optional">
       <button class="primary" id="joinBtn">Join</button>
+      <a class="leave" id="lanLink" hidden>On the same Wi-Fi? Open the room here</a>
       <p class="err" id="joinErr" role="alert"></p>
     </div>
     <div class="card direct">
@@ -146,14 +149,32 @@ svg{width:26px;height:26px;fill:currentColor}
   const ROOM = /^[A-Za-z0-9_-]{22}$/;
   const roomId = hash.get('o') || '', roomKey = hash.get('k') || '';
   const far = ROOM.test(roomId) && ROOM.test(roomKey);
-  if (far) {
-    $('directText').textContent = 'The music comes over an encrypted connection straight from your friend\'s phone. It is never stored on a server, and the page never asks for passwords or payment.';
+  const lanHost = hash.get('h') || '', lanPort = parseInt(hash.get('p') || '', 10);
+  const lanOk = /^(10\.\d+|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d+\.\d+$/.test(lanHost) && lanPort > 0 && lanPort < 65536;
+  const lanUrl = lanOk && location.hostname !== lanHost ? 'http://' + lanHost + ':' + lanPort + '/#' + new URLSearchParams({ c: code, n: hostName }).toString() : '';
+  if (lanUrl) $('lanLink').href = lanUrl;
+  if (far || lanUrl) {
+    $('directText').textContent = 'The music comes straight from your friend\'s phone, over an encrypted connection or your Wi-Fi. It is never stored on a server, and the page never asks for passwords or payment.';
     if (/Android/i.test(navigator.userAgent)) {
-      const p = new URLSearchParams({ o: roomId, k: roomKey, c: code, n: hostName });
+      const p = new URLSearchParams({ code });
+      if (far) { p.set('o', roomId); p.set('k', roomKey); }
+      if (lanOk) { p.set('host', lanHost); p.set('port', String(lanPort)); }
+      const tag = hash.get('r') || '';
+      if (/^[A-Z]{6}$/.test(tag) && ROOM.test(roomKey)) { p.set('r', tag); p.set('k', roomKey); }
+      if (hostName) p.set('n', hostName);
       const a = $('openApp');
       a.href = 'intent://listen?' + p.toString() + '#Intent;scheme=pulse;package=com.cloudcinder.musicplayer;end';
       a.hidden = false;
     }
+  }
+  if (!far && lanUrl) {
+    $('joinLine').textContent = 'Your friend\'s phone isn\'t on the internet right now. If you are on the same Wi-Fi or its hotspot, open the room here:';
+    $('joinBtn').hidden = true;
+    $('lanLink').hidden = false;
+    $('lanLink').classList.add('primary');
+    $('lanLink').textContent = 'Open the room';
+    $('name').hidden = true;
+    document.querySelector('label[for=name]').hidden = true;
   }
   const NO_ROUTE = 'Couldn\'t connect straight to your friend\'s phone. Some mobile networks block this: try again on Wi-Fi.';
   const NOT_OPEN = 'That room isn\'t open right now. Ask your friend to start it again and send a new link.';
@@ -475,6 +496,7 @@ svg{width:26px;height:26px;fill:currentColor}
       $('joinErr').textContent = far && !e.status ? (e.message && e.message.length > 20 ? e.message : NO_ROUTE) : problem(e);
       if (tunnel) { tunnel.closed = true; tunnel = null; }
       if (e.status === 403 || (!far && !hash.get('c'))) { code = ''; $('codeBox').hidden = false; }
+      if (far && lanUrl) $('lanLink').hidden = false;
       return;
     }
     $('joinBtn').textContent = 'Join';
