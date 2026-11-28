@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:; connect-src wss://sync-relay.cloudcinder.workers.dev; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f2a65a'/%3E%3Cpath d='M24 44V20l22 12z' fill='%230f1115'/%3E%3C/svg%3E">
+<title>Listen together</title>
+<style>
+:root{--bg:#0f1115;--ink:#f4f1ec;--dim:#a9a49c;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--accent:#f2a65a;--hue:30}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+#light{position:fixed;inset:-20%;background:radial-gradient(60% 45% at 50% 30%,hsla(var(--hue),80%,60%,.35),transparent 70%),radial-gradient(50% 40% at 20% 90%,hsla(calc(var(--hue) + 60),70%,50%,.18),transparent 70%);transition:background 1.2s;pointer-events:none;animation:breathe 8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+main{position:relative;max-width:440px;margin:0 auto;min-height:100%;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:22px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+h1{font-size:26px;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.dim{color:var(--dim)}
+label{display:block;font-size:13px;color:var(--dim);margin:18px 0 6px}
+input{width:100%;font:inherit;font-size:17px;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:none}
+input:focus{border-color:var(--accent)}
+#code{text-transform:uppercase;letter-spacing:.4em;font-weight:700;text-align:center;font-size:24px}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+.primary{width:100%;margin-top:22px;padding:15px;border-radius:16px;background:var(--accent);color:#1a1209;font-weight:700;font-size:17px}
+.primary:disabled{opacity:.5}
+.err{color:#ff9b8a;margin-top:14px;min-height:1.4em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pill{font-size:13px;padding:6px 12px;border-radius:99px;background:var(--glass);border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.pill.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7ee08a;margin-right:7px;vertical-align:1px}
+.pill.lost::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff9b8a;margin-right:7px;vertical-align:1px}
+#art{margin:34px auto 26px;width:min(72vw,300px);aspect-ratio:1;border-radius:28px;display:grid;place-items:center;background:linear-gradient(150deg,hsla(var(--hue),70%,62%,.9),hsla(calc(var(--hue) + 50),60%,35%,.9));box-shadow:0 30px 60px -20px hsla(var(--hue),80%,40%,.6);transition:background 1.2s}
+#bars{display:flex;gap:7px;align-items:flex-end;height:38%}
+#bars i{width:12px;border-radius:6px;background:rgba(255,255,255,.85);height:30%}
+.playing #bars i{animation:bar 1.1s ease-in-out infinite}
+#bars i:nth-child(2){animation-delay:-.3s}#bars i:nth-child(3){animation-delay:-.6s}#bars i:nth-child(4){animation-delay:-.9s}
+@keyframes bar{0%,100%{height:25%}50%{height:100%}}
+#title{font-size:24px;font-weight:700;text-align:center;margin:0 0 4px;overflow-wrap:anywhere}
+#artist{text-align:center;color:var(--dim);overflow-wrap:anywhere}
+#bar{margin:26px 0 6px;height:6px;border-radius:3px;background:var(--line);position:relative;touch-action:none}
+#fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:3px;background:var(--ink)}
+.times{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+#controls{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:14px}
+#controls button{width:52px;height:52px;border-radius:50%;display:grid;place-items:center}
+#controls #pp{width:68px;height:68px;background:var(--ink);color:var(--bg)}
+svg{width:26px;height:26px;fill:currentColor}
+#react{display:flex;justify-content:space-between;margin-top:auto;padding-top:26px}
+#react button{font-size:26px;width:50px;height:50px;border-radius:50%;background:var(--glass);border:1px solid var(--line)}
+#react button:active{transform:scale(.9)}
+#float{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#float span{position:absolute;bottom:90px;font-size:34px;animation:up 3s ease-out forwards}
+#float small{display:block;font-size:11px;text-align:center;color:var(--dim)}
+@keyframes up{to{transform:translateY(-55vh);opacity:0}}
+#tap{position:fixed;left:20px;right:20px;bottom:max(24px,env(safe-area-inset-bottom));max-width:400px;margin:0 auto}
+.foot{font-size:13px;color:var(--dim);text-align:center;margin-top:16px}
+.leave{display:block;margin:18px auto 0;color:var(--dim);font-size:14px;padding:8px 14px}
+.direct{margin-top:14px;padding:18px 20px;text-align:center}
+.link{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;color:#9fe3b0}
+.link svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6}
+.link svg .cut{fill:currentColor;stroke:none}
+.dots{display:flex;gap:6px}
+.dots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.25;animation:hop 1.6s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.16s}.dots i:nth-child(3){animation-delay:.32s}.dots i:nth-child(4){animation-delay:.48s}.dots i:nth-child(5){animation-delay:.64s}
+@keyframes hop{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-2px)}}
+.directTitle{font-weight:600;margin-bottom:6px}
+.small{font-size:13.5px;line-height:1.5}
+.tag{display:inline-block;padding:0 7px;border-radius:6px;background:rgba(255,255,255,.1);color:var(--ink);font-size:12.5px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.dots i,#light{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="light"></div>
+<main>
+  <section id="joinView">
+    <div class="card" style="margin-top:8vh">
+      <h1 id="joinTitle">Listen together</h1>
+      <p class="dim" id="joinLine">Hear what your friend is playing, in time with them.</p>
+      <div id="codeBox">
+        <label for="code">Room code</label>
+        <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+      </div>
+      <label for="name">Your name (the host sees it)</label>
+      <input id="name" maxlength="40" autocomplete="nickname" placeholder="Optional">
+      <button class="primary" id="joinBtn">Join</button>
+      <p class="err" id="joinErr" role="alert"></p>
+    </div>
+    <div class="card direct">
+      <div class="link" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><rect x="10" y="18.2" width="4" height="1.2" rx=".6" class="cut"/></svg>
+        <span class="dots"><i></i><i></i><i></i><i></i><i></i></span>
+        <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><rect x="10" y="18.2" width="4" height="1.2" rx=".6" class="cut"/></svg>
+      </div>
+      <p class="directTitle">Straight from your friend's phone</p>
+      <p class="dim small" id="directText">Your browser may show <span class="tag">Not secure</span> next to the address. That only means this page comes from your friend's phone over the Wi-Fi, not from a website. Nothing goes on the internet, and the page never asks for passwords or payment.</p>
+    </div>
+    <a class="leave" id="openApp" hidden>Open in Music Player instead</a>
+    <p class="foot">Keep this page open while you listen.</p>
+  </section>
+
+  <section id="roomView" hidden>
+    <div class="top"><span class="pill live" id="status">Listening along</span><span class="pill" id="host"></span></div>
+    <div id="art"><div id="bars"><i></i><i></i><i></i><i></i></div></div>
+    <p id="title">Nothing playing yet</p>
+    <p id="artist"></p>
+    <div id="bar"><div id="fill"></div></div>
+    <div class="times"><span id="now">0:00</span><span id="len">0:00</span></div>
+    <div id="controls" hidden>
+      <button id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+      <button id="pp" aria-label="Play or pause"><svg viewBox="0 0 24 24" id="ppIcon"><path d="M8 5v14l11-7z"/></svg></button>
+      <button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+    </div>
+    <div id="react"></div>
+    <button class="leave" id="leave">Leave</button>
+  </section>
+  <div class="card" id="tap" hidden><p style="margin-bottom:12px">Tap to hear the music again.</p><button class="primary" style="margin:0" id="tapBtn">Play</button></div>
+</main>
+<div id="float"></div>
+<audio id="player" preload="auto" playsinline></audio>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const EMOJI = ['❤️', '🔥', '😂', '👏', '🎶', '😮'];
+  const store = {
+    get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  let guest = store.get('lt-guest');
+  if (!/^[A-Z]{8}$/.test(guest)) {
+    const r = new Uint32Array(8); crypto.getRandomValues(r);
+    guest = Array.from(r, n => ABC[n % ABC.length]).join('');
+    store.set('lt-guest', guest);
+  }
+  const hash = new URLSearchParams(location.hash.slice(1));
+  let code = (hash.get('c') || '').toUpperCase().replace(/[^A-Z]/g, '');
+  const hostName = hash.get('n') || '';
+  if (code.length === 4) { $('codeBox').hidden = true; } else { code = ''; }
+  if (hostName && hostName !== 'Music Player') { $('joinLine').textContent = 'Hear what ' + hostName + ' is playing, in time with them.'; }
+  $('name').value = store.get('lt-name');
+
+  const RELAY = 'wss://sync-relay.cloudcinder.workers.dev';
+  const ROOM = /^[A-Za-z0-9_-]{22}$/;
+  const roomId = hash.get('o') || '', roomKey = hash.get('k') || '';
+  const far = ROOM.test(roomId) && ROOM.test(roomKey);
+  if (far) {
+    $('directText').textContent = 'The music comes over an encrypted connection straight from your friend\'s phone. It is never stored on a server, and the page never asks for passwords or payment.';
+    if (/Android/i.test(navigator.userAgent)) {
+      const p = new URLSearchParams({ o: roomId, k: roomKey, c: code, n: hostName });
+      const a = $('openApp');
+      a.href = 'intent://listen?' + p.toString() + '#Intent;scheme=pulse;package=com.cloudcinder.musicplayer;end';
+      a.hidden = false;
+    }
+  }
+  const NO_ROUTE = 'Couldn\'t connect straight to your friend\'s phone. Some mobile networks block this: try again on Wi-Fi.';
+  const NOT_OPEN = 'That room isn\'t open right now. Ask your friend to start it again and send a new link.';
+
+  const audio = $('player');
+  let name = '', offset = 0, state = null, song = null, lastReaction = 0, fails = 0;
+  let joined = false, polling = false, nudging = false, seekLead = 0, seekAt = 0, pendingSeek = false, wantPlay = false;
+  let pollTimer = 0, tickTimer = 0, clockTimer = 0;
+  const mine = new Set();
+  let lostAt = 0, loading = false, retryAt = 0;
+
+  const q = extra => {
+    const p = new URLSearchParams({ code, guest });
+    if (name) p.set('n', name);
+    for (const k in (extra || {})) p.set(k, extra[k]);
+    return '?' + p.toString();
+  };
+  class HttpError extends Error { constructor(s) { super('http ' + s); this.status = s; } }
+  const text = b => new TextDecoder().decode(b);
+  const withTimeout = (p, ms) => new Promise((ok, no) => {
+    const t = setTimeout(() => no(new Error('timeout')), ms);
+    p.then(v => { clearTimeout(t); ok(v); }, e => { clearTimeout(t); no(e); });
+  });
+  async function getJson(path, extra) {
+    if (far) {
+      if (!tunnel) throw new Error('lost');
+      const r = await withTimeout(tunnel.request('GET', path + q(extra)), 10000);
+      if (r.status !== 200) throw new HttpError(r.status);
+      return JSON.parse(text(r.body));
+    }
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 3000);
+    try {
+      const r = await fetch(path + q(extra), { cache: 'no-store', signal: ctl.signal });
+      if (!r.ok) throw new HttpError(r.status);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
+  async function post(path, body) {
+    if (far) {
+      if (!tunnel) throw new Error('lost');
+      const r = await withTimeout(tunnel.request('POST', path + q(), JSON.stringify(body)), 5000);
+      if (r.status !== 200) throw new HttpError(r.status);
+      try { return JSON.parse(text(r.body)); } catch (e) { return null; }
+    }
+    const r = await fetch(path + q(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new HttpError(r.status);
+    return r.json().catch(() => null);
+  }
+
+  const songs = new Map();
+  function songUrl(id) {
+    if (!far) return Promise.resolve('/audio/' + id + q());
+    if (songs.has(id)) return songs.get(id);
+    const p = (async () => {
+      if (!tunnel) throw new Error('lost');
+      const r = await tunnel.request('GET', '/audio/' + id + q());
+      if (r.status !== 200) throw new HttpError(r.status);
+      return URL.createObjectURL(new Blob([r.body], { type: r.type || 'audio/mpeg' }));
+    })();
+    songs.set(id, p);
+    p.catch(() => songs.delete(id));
+    while (songs.size > 3) {
+      const [old, op] = songs.entries().next().value;
+      if (old === song) break;
+      songs.delete(old);
+      op.then(u => URL.revokeObjectURL(u), () => {});
+    }
+    return p;
+  }
+
+  let tunnel = null;
+  const enc = s => new TextEncoder().encode(s);
+  async function hmac(secret, data) {
+    const k = await crypto.subtle.importKey('raw', enc(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    return new Uint8Array(await crypto.subtle.sign('HMAC', k, data));
+  }
+  async function rtcToken(a, b) {
+    const prints = new Set();
+    for (const sdp of [a, b]) {
+      for (const line of sdp.split('\n')) {
+        const l = line.trim();
+        if (l.startsWith('a=fingerprint:')) prints.add(l.slice(14).trim().toLowerCase());
+      }
+    }
+    const sorted = [...prints].sort();
+    return new Uint8Array(await crypto.subtle.digest('SHA-256', enc(sorted.join('\n'))));
+  }
+  const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  function cat(parts, n) {
+    const out = new Uint8Array(n);
+    let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }
+  function parseHttp(raw) {
+    let end = -1;
+    for (let i = 0; i + 3 < raw.length; i++) {
+      if (raw[i] === 13 && raw[i + 1] === 10 && raw[i + 2] === 13 && raw[i + 3] === 10) { end = i; break; }
+    }
+    if (end < 0) throw new Error('bad reply');
+    const head = text(raw.subarray(0, end)).split('\r\n');
+    const status = parseInt(head[0].split(' ')[1], 10);
+    const h = {};
+    for (const line of head.slice(1)) {
+      const i = line.indexOf(':');
+      if (i > 0) h[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
+    }
+    let body = raw.subarray(end + 4);
+    if ((h['transfer-encoding'] || '').toLowerCase() === 'chunked') {
+      const parts = [];
+      let n = 0, i = 0;
+      while (i < body.length) {
+        let j = i;
+        while (j + 1 < body.length && !(body[j] === 13 && body[j + 1] === 10)) j++;
+        const size = parseInt(text(body.subarray(i, j)), 16);
+        if (!size) break;
+        parts.push(body.subarray(j + 2, j + 2 + size));
+        n += size;
+        i = j + 2 + size + 2;
+      }
+      body = cat(parts, n);
+    }
+    return { status, type: (h['content-type'] || '').split(';')[0], body };
+  }
+  class Tunnel {
+    constructor(pc, dc) {
+      this.pc = pc; this.dc = dc; this.pipes = new Map(); this.next = 1; this.authWait = null; this.closed = false;
+      dc.binaryType = 'arraybuffer';
+      dc.onmessage = e => { if (e.data instanceof ArrayBuffer) this.got(new Uint8Array(e.data)); };
+      dc.onclose = () => this.close();
+      pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') this.close(); });
+    }
+    send(kind, id, payload) {
+      if (this.dc.readyState !== 'open') return;
+      const b = new Uint8Array(5 + (payload ? payload.length : 0));
+      b[0] = kind;
+      new DataView(b.buffer).setUint32(1, id);
+      if (payload) b.set(payload, 5);
+      this.dc.send(b);
+    }
+    async auth(key, token) {
+      const expected = await hmac(key, cat([token, enc('host')], token.length + 4));
+      const r = new Promise(ok => { this.authWait = ok; });
+      this.send(5, 0, await hmac(key, token));
+      const [kind, payload] = await withTimeout(r, 15000);
+      if (kind === 6 && same(payload, expected)) return true;
+      throw new Error(kind === 7 ? 'refused' : 'impostor');
+    }
+    got(m) {
+      if (m.length < 5) return;
+      const kind = m[0], id = new DataView(m.buffer, m.byteOffset).getUint32(1), payload = m.slice(5);
+      if (kind === 6 || kind === 7) { if (this.authWait) { this.authWait([kind, payload]); this.authWait = null; } return; }
+      const p = this.pipes.get(id);
+      if (!p) return;
+      if (kind === 2) {
+        p.parts.push(payload); p.n += payload.length; p.ack += payload.length;
+        if (p.ack >= 24576) { const c = new Uint8Array(4); new DataView(c.buffer).setUint32(0, p.ack); this.send(4, id, c); p.ack = 0; }
+      } else if (kind === 3) {
+        this.pipes.delete(id);
+        try { p.ok(parseHttp(cat(p.parts, p.n))); } catch (e) { p.no(e); }
+      }
+    }
+    request(method, path, body) {
+      if (this.closed) return Promise.reject(new Error('lost'));
+      const id = this.next++;
+      return new Promise((ok, no) => {
+        this.pipes.set(id, { parts: [], n: 0, ack: 0, ok, no });
+        const b = body ? enc(body) : null;
+        let head = method + ' ' + path + ' HTTP/1.1\r\nHost: phone\r\nConnection: close\r\n';
+        if (b) head += 'Content-Type: application/json\r\nContent-Length: ' + b.length + '\r\n';
+        const req = enc(head + '\r\n');
+        this.send(1, id);
+        this.send(2, id, b ? cat([req, b], req.length + b.length) : req);
+      });
+    }
+    close() {
+      if (this.closed) return;
+      this.closed = true;
+      for (const p of this.pipes.values()) p.no(new Error('lost'));
+      this.pipes.clear();
+      try { this.dc.close(); this.pc.close(); } catch (e) {}
+      if (tunnel === this) { tunnel = null; if (joined) setTimeout(reconnect, 3000); }
+    }
+  }
+  function connectFar() {
+    return new Promise((resolve, reject) => {
+      let ws;
+      try { ws = new WebSocket(RELAY + '/room/' + roomId + '?role=guest'); } catch (e) { reject(new Error(NO_ROUTE)); return; }
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] });
+      const dc = pc.createDataChannel('listen', { ordered: true });
+      let done = false, offered = false, remote = false;
+      const early = [];
+      const fail = msg => { if (done) return; done = true; clearTimeout(timer); try { ws.close(); } catch (e) {} try { pc.close(); } catch (e) {} reject(new Error(msg)); };
+      const timer = setTimeout(() => fail(NO_ROUTE), 30000);
+      const sendWs = o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
+      const offer = async () => {
+        if (offered) return;
+        offered = true;
+        const o = await pc.createOffer();
+        await pc.setLocalDescription(o);
+        sendWs({ type: 'offer', sdp: o.sdp });
+      };
+      pc.onicecandidate = e => {
+        if (e.candidate) sendWs({ type: 'ice', c: { candidate: e.candidate.candidate, sdpMid: e.candidate.sdpMid, sdpMLineIndex: e.candidate.sdpMLineIndex } });
+      };
+      pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') fail(NO_ROUTE); };
+      ws.onmessage = async e => {
+        let j;
+        try { j = JSON.parse(e.data); } catch (x) { return; }
+        try {
+          if (j.relay === 'ready') { if (j.host) await offer(); else fail(NOT_OPEN); return; }
+          if (j.relay === 'host') { await offer(); return; }
+          if (j.relay === 'nohost') { fail(NOT_OPEN); return; }
+          if (j.type === 'answer' && typeof j.sdp === 'string') {
+            await pc.setRemoteDescription({ type: 'answer', sdp: j.sdp });
+            remote = true;
+            for (const c of early) await pc.addIceCandidate(c);
+            early.length = 0;
+          } else if (j.type === 'ice' && j.c) {
+            if (remote) await pc.addIceCandidate(j.c); else early.push(j.c);
+          } else if (j.type === 'full') {
+            fail('The room is full right now. Try again later.');
+          }
+        } catch (x) {}
+      };
+      ws.onclose = () => { if (!done && dc.readyState !== 'open') fail(offered ? NO_ROUTE : NOT_OPEN); };
+      dc.onopen = async () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        try { ws.close(); } catch (e) {}
+        const token = await rtcToken(pc.localDescription.sdp, pc.remoteDescription.sdp);
+        resolve({ pc, dc, token });
+      };
+    });
+  }
+  async function openTunnel() {
+    const { pc, dc, token } = await connectFar();
+    const t = new Tunnel(pc, dc);
+    try {
+      await t.auth(roomKey, token);
+    } catch (e) {
+      t.closed = true;
+      try { pc.close(); } catch (x) {}
+      throw new Error(e.message === 'refused' ? 'That link doesn\'t open this room any more. Ask your friend for a new one.' : 'Couldn\'t confirm this is your friend\'s room, so you didn\'t join.');
+    }
+    tunnel = t;
+  }
+  let reconnecting = false;
+  async function reconnect() {
+    if (!far || !joined || tunnel || reconnecting) return;
+    reconnecting = true;
+    try { await openTunnel(); seekAt = 0; } catch (e) { setTimeout(reconnect, 5000); } finally { reconnecting = false; }
+  }
+
+  async function syncClock(pings) {
+    let best = Infinity;
+    for (let i = 0; i < pings; i++) {
+      const sent = Date.now();
+      const j = await getJson('/time');
+      const got = Date.now();
+      if (got - sent < best) { best = got - sent; offset = j.hostTimeMs - Math.round((sent + got) / 2); }
+    }
+  }
+  const hostNow = () => Date.now() + offset;
+  function target() {
+    const s = state;
+    if (!s) return 0;
+    let ms = s.positionMs;
+    if (s.playing) ms += (hostNow() - s.stateAtMs) * s.speed;
+    if (s.durationMs > 0) ms = Math.min(ms, s.durationMs);
+    return Math.max(0, ms);
+  }
+  const atEnd = (t, len) => len > 0 && t >= len - 500;
+  function silence() {
+    const n = 800, b = new Uint8Array(44 + n);
+    const v = new DataView(b.buffer);
+    const s = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+    s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+    v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true);
+    b.fill(128, 44);
+    let bin = '';
+    for (const x of b) bin += String.fromCharCode(x);
+    return 'data:audio/wav;base64,' + btoa(bin);
+  }
+
+  function problem(e) {
+    const s = e && e.status;
+    if (s === 403) return 'That code is not right. Check it on the host\'s phone.';
+    if (s === 429) return 'Too many wrong codes. Try again in 10 minutes.';
+    if (s === 410) return 'The host took you out of this room.';
+    return 'Can\'t reach the host\'s phone. Make sure you are on the same Wi-Fi or its hotspot.';
+  }
+
+  async function join() {
+    const typed = $('code').value.toUpperCase().replace(/[^A-Z]/g, '');
+    if (!code) {
+      if (typed.length !== 4 || [...typed].some(c => !ABC.includes(c))) { $('joinErr').textContent = 'The code is 4 letters.'; return; }
+      code = typed;
+    }
+    name = $('name').value.trim().slice(0, 40);
+    store.set('lt-name', name);
+    $('joinBtn').disabled = true;
+    $('joinErr').textContent = '';
+    audio.src = silence();
+    audio.play().catch(() => {});
+    try {
+      if (far) {
+        $('joinBtn').textContent = 'Connecting…';
+        await openTunnel();
+      }
+      await syncClock(5);
+      await poll(true);
+    } catch (e) {
+      $('joinBtn').disabled = false;
+      $('joinBtn').textContent = 'Join';
+      $('joinErr').textContent = far && !e.status ? (e.message && e.message.length > 20 ? e.message : NO_ROUTE) : problem(e);
+      if (tunnel) { tunnel.closed = true; tunnel = null; }
+      if (e.status === 403 || (!far && !hash.get('c'))) { code = ''; $('codeBox').hidden = false; }
+      return;
+    }
+    $('joinBtn').textContent = 'Join';
+    audio.pause();
+    joined = true;
+    $('joinView').hidden = true;
+    $('roomView').hidden = false;
+    buildReactions();
+    pollTimer = setInterval(poll, 500);
+    tickTimer = setInterval(tick, 250);
+    clockTimer = setInterval(() => syncClock(3).catch(() => {}), 30000);
+    tick();
+  }
+
+  async function poll(first) {
+    if (polling && !first) return;
+    polling = true;
+    try {
+      const s = await getJson('/state', { since: String(lastReaction) });
+      fails = 0;
+      setStatus(true);
+      const changed = !state || state.songId !== s.songId || state.title !== s.title || state.showTitles !== s.showTitles || state.control !== s.control;
+      state = s;
+      for (const r of s.reactions || []) {
+        if (r.id > lastReaction) { lastReaction = r.id; if (!first && !mine.has(r.id)) floatEmoji(r.emoji, r.name); }
+      }
+      if (changed) show();
+      $('host').textContent = s.host || '';
+    } catch (e) {
+      if (first) throw e;
+      if (e.status === 410 || e.status === 403) { end(problem(e)); return; }
+      if (++fails >= (far ? 3 : 2)) setStatus(false);
+      if (fails === (far ? 3 : 2)) lostAt = Date.now();
+      if (fails > 2 && Date.now() - lostAt > 600000) end('The host\'s phone has been gone for 10 minutes, so you left the room.');
+    } finally { polling = false; }
+  }
+
+  function setStatus(ok) {
+    const el = $('status');
+    el.className = 'pill ' + (ok ? 'live' : 'lost');
+    el.textContent = !ok ? 'Lost the host' : loading && far ? 'Getting the song…' : 'Listening along';
+    if (!ok) $('tap').hidden = true;
+  }
+
+  function hueOf(text) {
+    let h = 0;
+    for (const ch of text) h = (h * 31 + ch.codePointAt(0)) % 360;
+    return h;
+  }
+  function show() {
+    const s = state;
+    const has = s && s.songId != null;
+    const hidden = has && !s.showTitles;
+    $('title').textContent = !has ? 'Nothing playing yet' : hidden ? 'A surprise' : (s.title || 'Unknown song');
+    $('artist').textContent = !has ? 'The music starts when the host plays.' : hidden ? 'The host keeps the song titles a surprise' : (s.artist || '');
+    document.documentElement.style.setProperty('--hue', has ? hueOf(String(s.songId) + (s.title || '')) : 30);
+    $('controls').hidden = !(s && s.control);
+    if ('mediaSession' in navigator && has) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: hidden ? 'Listen together' : (s.title || 'Listen together'), artist: hidden ? (s.host || '') : (s.artist || ''), album: s.host || '' });
+      } catch (e) {}
+    }
+  }
+
+  const fmt = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+
+  function tick() {
+    if (!joined) return;
+    const s = state;
+    const t = target();
+    if (s) {
+      $('fill').style.width = (s.durationMs > 0 ? Math.min(100, t / s.durationMs * 100) : 0) + '%';
+      $('now').textContent = fmt(t);
+      $('len').textContent = fmt(s.durationMs);
+      $('ppIcon').innerHTML = s.playing ? '<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+    }
+    document.body.classList.toggle('playing', !!(s && s.playing && !audio.paused));
+    if (!s || s.songId == null || fails >= (far ? 3 : 2)) { wantPlay = false; if (!audio.paused) audio.pause(); return; }
+    if (song !== s.songId && Date.now() >= retryAt) {
+      const id = song = s.songId;
+      nudging = false;
+      pendingSeek = false;
+      loading = true;
+      if (far) $('status').textContent = 'Getting the song…';
+      songUrl(id).then(url => {
+        if (song !== id) return;
+        loading = false;
+        if (far && fails < 2) setStatus(true);
+        audio.src = url;
+        audio.load();
+        pendingSeek = true;
+        if (far && s.nextId != null) setTimeout(() => songUrl(s.nextId).catch(() => {}), 1500);
+      }, () => { if (song === id) { song = null; loading = false; retryAt = Date.now() + 3000; } });
+    }
+    if (loading || song !== s.songId) return;
+    if (pendingSeek) {
+      if (audio.readyState >= 1) {
+        pendingSeek = false;
+        seek(target());
+      } else return;
+    }
+    const rate = s.speed || 1;
+    if (!s.playing) {
+      wantPlay = false;
+      if (!audio.paused) audio.pause();
+      if (Math.abs(audio.currentTime * 1000 - t) > 400 && !audio.seeking) audio.currentTime = t / 1000;
+      return;
+    }
+    wantPlay = true;
+    if (audio.paused) { resume(); return; }
+    if (audio.seeking || Date.now() - seekAt < 1200) return;
+    const gap = t - audio.currentTime * 1000;
+    if (gap > 0 && atEnd(t, s.durationMs)) return;
+    const off = Math.abs(gap);
+    if (off > 400) {
+      if (seekAt && gap > 0) seekLead = Math.min(1500, seekLead + gap * 0.8);
+      seek(t);
+      return;
+    }
+    if (off <= 20 || (off <= 40 && !nudging)) { nudging = false; setRate(rate); return; }
+    nudging = true;
+    setRate(rate * (gap > 0 ? 1.03 : 0.97));
+  }
+  function setRate(r) { if (Math.abs(audio.playbackRate - r) > 0.001) audio.playbackRate = r; }
+  function seek(t) {
+    seekAt = Date.now();
+    const len = state ? state.durationMs : 0;
+    let to = t + (state && state.playing ? seekLead : 0);
+    if (len > 0) to = Math.min(to, len - 600);
+    try { audio.currentTime = Math.max(0, to) / 1000; } catch (e) {}
+  }
+  function resume() {
+    audio.play().then(() => { $('tap').hidden = true; }).catch(() => { if (wantPlay) $('tap').hidden = false; });
+  }
+  $('tapBtn').onclick = () => { seekAt = 0; seek(target()); resume(); };
+  audio.addEventListener('error', () => {
+    if (!joined || !audio.src) return;
+    $('artist').textContent = 'This song\'s format doesn\'t play in this browser. The next one may.';
+  });
+  audio.addEventListener('ended', () => { song = null; });
+
+  function buildReactions() {
+    const box = $('react');
+    box.innerHTML = '';
+    for (const e of EMOJI) {
+      const b = document.createElement('button');
+      b.textContent = e;
+      b.setAttribute('aria-label', 'Send ' + e);
+      b.onclick = () => {
+        floatEmoji(e, '');
+        post('/react', { emoji: e, name }).then(r => r && mine.add(r.id)).catch(() => {});
+      };
+      box.appendChild(b);
+    }
+  }
+  function floatEmoji(e, who) {
+    const el = document.createElement('span');
+    el.textContent = e;
+    el.style.left = (12 + Math.random() * 70) + '%';
+    if (who) { const s = document.createElement('small'); s.textContent = who; el.appendChild(s); }
+    $('float').appendChild(el);
+    setTimeout(() => el.remove(), 3100);
+  }
+
+  const control = (action, extra) => post('/control', Object.assign({ action }, extra || {})).catch(() => {});
+  $('pp').onclick = () => control(state && state.playing ? 'pause' : 'play');
+  $('prev').onclick = () => control('previous');
+  $('next').onclick = () => control('next');
+  $('bar').addEventListener('click', ev => {
+    if (!state || !state.control || !(state.durationMs > 0)) return;
+    const r = $('bar').getBoundingClientRect();
+    control('seek', { positionMs: Math.round((ev.clientX - r.left) / r.width * state.durationMs) });
+  });
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler('play', () => { if (state && state.control && !state.playing) control('play'); else resume(); });
+      navigator.mediaSession.setActionHandler('pause', () => { if (state && state.control) control('pause'); else audio.pause(); });
+      navigator.mediaSession.setActionHandler('nexttrack', () => { if (state && state.control) control('next'); });
+      navigator.mediaSession.setActionHandler('previoustrack', () => { if (state && state.control) control('previous'); });
+    } catch (e) {}
+  }
+
+  function end(msg) {
+    joined = false;
+    clearInterval(pollTimer); clearInterval(tickTimer); clearInterval(clockTimer);
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    song = null; state = null; loading = false;
+    if (tunnel) { const t = tunnel; tunnel = null; t.close(); }
+    for (const p of songs.values()) p.then(u => URL.revokeObjectURL(u), () => {});
+    songs.clear();
+    $('roomView').hidden = true;
+    $('tap').hidden = true;
+    $('joinView').hidden = false;
+    $('joinBtn').disabled = false;
+    $('joinErr').textContent = msg || '';
+  }
+  $('leave').onclick = () => end('');
+  $('joinBtn').onclick = join;
+  $('code').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+  $('name').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && joined) { syncClock(3).then(() => { seekAt = 0; tick(); }).catch(() => {}); }
+  });
+})();
+</script>
+</body>
+</html>
