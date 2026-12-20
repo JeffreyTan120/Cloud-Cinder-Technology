@@ -5,7 +5,11 @@
       "namespace": "android_app",
       "package_name": "com.cloudcinder.musicplayer",
       "sha256_cert_fingerprints": [
-        "12:3B:4B:55:3A:A2:79:85:37:A9:51:C6:57:FD:F0:70:EC:B6:2D:9F:5F:39:02:D7:FC:52:4B:98:17:8D:76:31"
+        "12:3B:4B:55:3A:A2:79:85:37:A9:51:C6:57:FD:F0:70:EC:B6:2D:9F:5F:39:02:D7:FC:52:4B:98:17:8D:76:31",
+        "A3:D1:A9:55:AA:9C:18:FF:99:ED:80:D9:E3:35:43:7B:88:B9:86:B3:CD:8A:17:27:5E:3F:AF:C4:65:8E:7F:D8",
+        "ED:D6:4A:74:83:BF:F6:41:5E:EB:07:14:0E:11:3A:3B:DB:B1:C0:65:4B:EE:DE:8B:23:7C:6F:4F:33:0E:97:13",
+        "08:85:44:7B:EA:AF:7B:F6:F8:92:8C:53:23:8D:61:DC:7B:EB:42:67:40:95:B7:66:78:57:91:66:A2:3A:35:E0",
+        "CD:FF:9C:0D:BD:F5:9C:54:AF:72:B6:8A:60:D1:D9:0D:43:BD:5A:B3:0B:20:39:F0:C0:5D:41:08:17:F8:CE:90"
       ]
     }
   }
