@@ -46,6 +46,8 @@
   .lead, .cols p, .app p, .contact p { font-size: clamp(16px, 1.2vw, 19px); line-height: 1.6; color: rgba(255,255,255,.74); }
   .lead { max-width: 42ch; }
   .app { display: flex; gap: 24px; align-items: flex-start; }
+  .app + .app { margin-top: 44px; }
+  .app h3, .app p { text-shadow: 0 1px 14px rgba(7,9,13,.9), 0 0 3px rgba(7,9,13,.6); }  /* readable over the bright cloud */
   .app .icon { flex: none; width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; font-size: 28px; font-weight: 500;
                border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.05); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .tag { display: inline-block; margin-top: 12px; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.55); }
@@ -145,11 +147,51 @@
           <div>
             <h3>Translator Pro</h3>
             <p>A translator for text, voice, the camera and your screen, working on your phone.</p>
-            <p><span class="tag">Coming soon to Google Play</span></p>
+            <p><span class="tag">On Google Play</span></p>
             <p class="links">
+              <a href="https://play.google.com/store/apps/details?id=com.cloudwillow.translatorpro">Google Play</a>
               <a href="https://jeffreytan120.github.io/privacy">Privacy Policy</a>
               <a href="https://jeffreytan120.github.io/privacy-ms">Dasar Privasi</a>
               <a href="https://jeffreytan120.github.io/terms">Terms of Use</a>
+            </p>
+          </div>
+        </div>
+        <div class="app">
+          <div class="icon" aria-hidden="true">♫</div>
+          <div>
+            <h3>Music Player: MP3 &amp; Radio</h3>
+            <p>Plays the music on your phone and radio stations from around the world, with visualizers that move to the sound.</p>
+            <p><span class="tag">On Google Play</span></p>
+            <p class="links">
+              <a href="https://play.google.com/store/apps/details?id=com.cloudcinder.musicplayer">Google Play</a>
+              <a href="https://jeffreytan120.github.io/music-player/privacy">Privacy Policy</a>
+              <a href="https://jeffreytan120.github.io/music-player/privacy-ms">Dasar Privasi</a>
+              <a href="https://jeffreytan120.github.io/music-player/terms">Terms of Use</a>
+            </p>
+          </div>
+        </div>
+        <div class="app">
+          <div class="icon" aria-hidden="true">◎</div>
+          <div>
+            <h3>Fidget Toys &amp; Bubble Wrap Pop</h3>
+            <p>Pop bubble wrap, spin a fidget spinner, strum and bounce: glowing fidget toys to play with.</p>
+            <p><span class="tag">On Google Play</span></p>
+            <p class="links">
+              <a href="https://play.google.com/store/apps/details?id=com.cloudcinder.fidget">Google Play</a>
+              <a href="https://jeffreytan120.github.io/fidget-toys/privacy">Privacy Policy</a>
+              <a href="https://jeffreytan120.github.io/fidget-toys/terms">Terms of Use</a>
+            </p>
+          </div>
+        </div>
+        <div class="app">
+          <div class="icon" aria-hidden="true">♪</div>
+          <div>
+            <h3>Piano Learning: Listen &amp; Play</h3>
+            <p>Hear a tune, play it back by ear. Learn piano with real songs, for kids and grown-ups.</p>
+            <p><span class="tag">Coming soon to Google Play</span></p>
+            <p class="links">
+              <a href="https://jeffreytan120.github.io/piano-learning/privacy">Privacy Policy</a>
+              <a href="https://jeffreytan120.github.io/piano-learning/terms">Terms of Use</a>
             </p>
           </div>
         </div>
