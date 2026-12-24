@@ -1,22 +1,23 @@
 # Adding or changing an app on cloudcinder.com
 
-Every app shows in **two places**: the home page list and the showcase. Change both, always.
-The second showcase, `/showcase/inside/` (source: `tools/inside/`), holds no apps: nothing to change there.
+Every app shows in **three places**: the home page list, the showcase (`/showcase/`, source `tools/showcase/`) and the flight
+(`/showcase/wings/`, source `tools/wings/`). Change all three, always.
+`/showcase/inside/` (source: `tools/inside/`) holds no apps: nothing to change there.
 `tools/` and `*.md` are not published, and the repository is public: no private paths, keys or account names in here.
 
 ## What happened, and what to change
 
-| What happened | Home page `index.html` | Showcase `tools/showcase/index.html` |
-|---|---|---|
-| **New app** | add a card (1) | add a glass slab (3) |
-| **"Coming soon" app goes live** | tag to `On Google Play`, add the Google Play link first in `.links` | replace the `Coming soon to Google Play` line with the link (2) |
-| **Play title changes** | the card's `<h3>` = the full Play title | the caption's `<h2>` = the short name |
-| **App does something new** | the card's one sentence, if it is now wrong | the caption's sentence, if it is now wrong |
-| **App is taken down** | remove the card | remove the slab: section 3 backwards |
-| **Policy address changes** | the links in the card | nothing |
+| What happened | Home page `index.html` | Showcase `tools/showcase/index.html` | Flight `tools/wings/index.html` |
+|---|---|---|---|
+| **New app** | add a card (1) | add a glass slab (3) | add a phone at the end (4), a world if it is a big app |
+| **"Coming soon" app goes live** | tag to `On Google Play`, add the Google Play link first in `.links` | replace the `Coming soon to Google Play` line with the link (2) | the same in its caption, and in `#dock` the `<div>` becomes `<a href="...">` with `Google Play` under the name |
+| **Play title changes** | the card's `<h3>` = the full Play title | the caption's `<h2>` = the short name | the caption's `<h2>` and the name in `#dock` |
+| **App does something new** | the card's one sentence, if it is now wrong | the caption's sentence, if it is now wrong | the caption's sentence; a new screen picture if the app looks different (4) |
+| **App is taken down** | remove the card | remove the slab: section 3 backwards | remove its phone, world and caption: section 4 backwards |
+| **Policy address changes** | the links in the card | nothing | nothing |
 
-After any change to `tools/showcase/`, run the build (4). Never edit `showcase/index.html` or `showcase/app.js`: the build
-overwrites them.
+After any change to `tools/showcase/` or `tools/wings/`, run its build (5). Never edit `index.html` or `app.js` inside
+`showcase/`: the builds overwrite them.
 
 Collect first: full Play title, short name, app id, live or coming soon, privacy and terms addresses (they must open), and one
 plain sentence on what it does. Check the sentence against the app or its Play listing; don't promise what it can't do.
@@ -70,7 +71,22 @@ The toy should do in one touch what the app is about, look like light inside gla
 frame time with `bench`. Keep loops short and read textures with `textureLod` inside them. Past six apps the dive gets long:
 show the main ones there and keep the full list on the home page.
 
-## 4. Build, check, publish
+## 4. Flight: one more phone
+
+**At the end, always** (small job): all apps stand in the sky together at `0.94` to `1`.
+1. Its screen: `py bake/screens.py <two letters>=<picture of the app>` (portrait or landscape, real screen, made-up content).
+2. `src/main.js`: load it (the list `['tp', 'mp', 'ft', 'pl']` and the names before it), add a row to `gates`
+   (`[picture, width, height, glow colour]`), and give all phones new places: one row each in `DW` (wide screens) and `DP`
+   (phones), `[x, y, z, turn, size]`.
+3. `index.html`: one entry in `#dock`, same order. Live: `<a href="...">`, coming soon: `<div>`. Correct "Four doors. Four
+   apps." and "Four apps, one small cinder." The number is written there.
+
+**Its own world** (a big job, a day of work rather than an hour): a new file next to `src/pop.js` that returns a world, listed in
+`src/worlds.js` before `dawn`; then a place in `GATES`, camera rows in `KEY`, a caption, and a track in `src/sound.js`. Every
+number after it on the scroll moves, and `world(p)`, `act` and `finale` know the worlds by number (`4` = piano, `5` = dawn).
+Do it when the app deserves it; otherwise the phone at the end is enough.
+
+## 5. Build, check, publish
 
     cd tools/showcase
     npm install                      (first time only)
@@ -80,14 +96,16 @@ show the main ones there and keep the full list on the home page.
     node test/visit.mjs phone 390x844
     node test/visit.mjs home 1440x900
 
+The flight has its own commands: `tools/wings/README.md`.
+
 - Look at the pictures the tests save. Expect `errors: none`, `4xx: none` and a steady frame rate.
 - For exact moments use a test build: `OUT=<folder>/dev/showcase node build.mjs --dev`, copy `showcase/a` and `logo.svg` in, then
   `WORK=<folder> node test/shot.mjs name 1280x720 0.60:5 bench0.60`. Never publish a `--dev` build.
-- `grep -c __sc showcase/app.js` must print 0. No tool names, notes or private paths in `index.html` or `showcase/`.
+- `grep -c __sc showcase/app.js showcase/wings/app.js` must print 0 for both. No tool names, notes or private paths in `index.html` or `showcase/`.
 - Commit, push to `main`, wait about a minute, then run a visit against the live address:
   `node test/visit.mjs phone 390x844 . https://cloudcinder.com/showcase/`. Phones may show the old page for ten minutes (cache).
 
-## 5. Only for some apps
+## 6. Only for some apps
 
 - **Links from the site that open the app** (like `/listen/` for Music Player): add the app id and its signing key
   fingerprints to `.well-known/assetlinks.json`.
