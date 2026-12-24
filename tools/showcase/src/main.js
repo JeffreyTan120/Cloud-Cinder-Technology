@@ -116,11 +116,13 @@ async function boot() {
   addEventListener('pointermove', e => { mouse.x = e.clientX / W * 2 - 1; mouse.y = 1 - e.clientY / H * 2; mouse.on = true; }, { passive: true });
   addEventListener('pointerdown', e => { if (e.target.closest('a,button,input,form')) return; mouse.x = e.clientX / W * 2 - 1; mouse.y = 1 - e.clientY / H * 2; mouse.on = mouse.down = true; touchToy(true); }, { passive: true });
   ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, () => { mouse.down = false; if (touch) mouse.on = false; }, { passive: true })); document.addEventListener('pointerleave', () => { mouse.on = false; }); addEventListener('contextmenu', e => { if (touch && !e.target.closest('a,input')) e.preventDefault(); });
-  // On from the start. Browsers hold sound back until the first tap, click or key. Turning it off is remembered, on both showcase pages.
-  const sb = $('#snd'), keep = v => { try { localStorage.setItem('sound', v); } catch {} }; let want = true, fresh = false, asked = false; try { want = localStorage.getItem('sound') !== 'off'; } catch {}
-  const label = () => { sb.setAttribute('aria-pressed', want); sb.classList.toggle('live', want && sound.live); sb.querySelector('span').textContent = want ? 'Sound on' : 'Sound off'; }; sound.told = label; label();
-  sb.addEventListener('click', () => { if (want && asked && !fresh) { want = false; sound.enable(false); } else { want = asked = true; sound.enable(true); } fresh = false; keep(want ? 'on' : 'off'); label(); });
-  const wake = e => { if (!want || sound.live) return; if (e && !asked && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { asked = true; fresh = sb.contains(e.target); } sound.enable(true); }; ['pointerdown', 'pointerup', 'keydown', 'touchend'].forEach(n => addEventListener(n, wake, { capture: true, passive: true }));
+  // The button says what is really happening: "Click for sound" until something is heard (browsers hold sound back until the first tap,
+  // click or key), then "Sound on". A press does what the button said at that moment. Turning it off is remembered, on both showcase pages.
+  const sb = $('#snd'), keep = v => { try { localStorage.setItem('sound', v); } catch {} }; let want = true, shown = '', pressed = null; try { want = localStorage.getItem('sound') !== 'off'; } catch {}
+  const label = () => { const s = !want ? 'off' : sound.live ? 'live' : 'ask'; if (s === shown) return; shown = s; sb.className = s; sb.setAttribute('aria-pressed', s === 'live'); sb.lastElementChild.textContent = s === 'live' ? 'Sound on' : s === 'off' ? 'Sound off' : touch ? 'Tap for sound' : 'Click for sound'; };
+  const wake = e => { if (e && (e.type === 'pointerdown' || e.type === 'keydown')) pressed = sb.contains(e.target) ? shown : null; if (want && !sound.live) sound.enable(true); }; ['pointerdown', 'pointerup', 'keydown', 'touchend'].forEach(n => addEventListener(n, wake, { capture: true, passive: true }));
+  sb.addEventListener('click', () => { want = (pressed || shown) !== 'live'; pressed = null; keep(want ? 'on' : 'off'); if (want) sound.enable(true); else sound.enable(false); label(); });
+  sound.told = label; label();
   document.addEventListener('visibilitychange', () => { last = 0; sound.rest(document.hidden); });
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { size(); readScroll(); }, 120); });
 
@@ -239,7 +241,7 @@ async function boot() {
   let acc = 0, cnt = 0, good = 0, raf = 0, frozen = false;
   function tune(dt) { acc += dt; cnt++; if (cnt < 45) return; const ms = acc / cnt * 1000; acc = cnt = 0; if (ms > 21 && scale > 0.5) { scale = Math.max(0.5, scale * (ms > 34 ? 0.78 : 0.88)); good = 0; size(); } else if (ms < 17.2 && scale < 1) { if (++good > 9) { scale = Math.min(1, scale * 1.10); good = 0; size(); } } else good = 0; }
   function frame(now) { raf = requestAnimationFrame(frame); if (frozen) return; const dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / 60; last = now; world(dt); simulate(dt); draw(); if (now > 6000) tune(dt); }
-  world(1 / 60); simulate(1 / 60); draw(); fade = 0; tick(); root.classList.add('ready'); raf = requestAnimationFrame(frame);
+  world(1 / 60); simulate(1 / 60); draw(); fade = 0; tick(); root.classList.add('ready'); setTimeout(wake, 300); raf = requestAnimationFrame(frame);
   if (__DEV__) window.__sc = {
     async at(p, sec = 5, m, o = {}) { frozen = true; if (m) { mouse.x = m[0]; mouse.y = m[1]; mouse.on = true; } else { mouse.on = false; mouse.x = mouse.y = 0; } mouse.down = !!o.down; if (o.scale) { scale = o.scale; } size(); scrollTo({ top: p * (root.scrollHeight - innerHeight), behavior: 'instant' }); Pt = p; if (!o.glide) { P = p; } const k = Math.round(sec * 60); for (let i = 0; i < k; i++) { if (i > 30) fade = 1; world(1 / 60); simulate(1 / 60); if (i > k - 3) draw(); } gl.finish(); return { p: P, cam: cam.position.toArray().map(x => +x.toFixed(2)), head: trail.p.toArray().map(x => +x.toFixed(1)), solid, spirit, res: [G.w, G.h] }; },
     async bench(p, n = 90) { frozen = true; Pt = P = p; const px = new Uint8Array(4), t0 = performance.now(); for (let i = 0; i < n; i++) { world(1 / 60); simulate(1 / 60); draw(); if (i % 10 === 9) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return +((performance.now() - t0) / n).toFixed(2); },

@@ -1,7 +1,7 @@
 // Sound: one score, muffled when the listener is under water, plus the small sounds of the glass toys.
 export class Sound {
   constructor(url) { this.url = url; this.on = false; this.bins = new Uint8Array(512); this.under = 0; }
-  get live() { return this.on && !!this.c && this.c.state === 'running' && !this.el.paused; }
+  get live() { return this.on && !!this.c && this.c.state === 'running' && this.heard; }
   async enable(v) {
     this.on = v;
     if (!this.c) {
@@ -11,11 +11,11 @@ export class Sound {
       this.an = c.createAnalyser(); this.an.fftSize = 1024; this.an.smoothingTimeConstant = 0.78; this.lp.connect(this.music); this.music.connect(this.out);
       this.rv = c.createConvolver(); const n = c.sampleRate * 2.6 | 0, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.8); }
       this.rv.buffer = b; const rg = c.createGain(); rg.gain.value = 0.30; this.rv.connect(rg); rg.connect(this.out); this.fx = c.createGain(); this.fx.gain.value = 0.8; this.fx.connect(this.out); this.fx.connect(this.rv); this.noise = b;
-      const a = this.el = new Audio(this.url); a.loop = true; a.preload = 'auto'; const s = c.createMediaElementSource(a); s.connect(this.lp); s.connect(this.an); a.onplaying = a.onpause = c.onstatechange = () => this.told && this.told();
+      const a = this.el = new Audio(this.url); a.loop = true; a.preload = 'auto'; const s = c.createMediaElementSource(a); s.connect(this.lp); s.connect(this.an); const tell = () => this.told && this.told(); a.onplaying = () => { this.heard = true; tell(); }; a.onpause = () => { this.heard = false; tell(); }; c.onstatechange = tell; a.currentTime = 1.9; // the score opens with near silence
     }
     const g = this.music.gain, fade = (x, k) => { const t = this.c.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(x, t, k); };
     if (!v) { fade(0, 0.25); setTimeout(() => { if (!this.on) this.el.pause(); }, 1200); return; }
-    this.c.resume().catch(() => {}); try { await this.el.play(); } catch { return; } if (this.on) fade(0.85, 0.9); else this.el.pause();
+    this.c.resume().catch(() => {}); try { await this.el.play(); } catch { return; } if (this.on) fade(0.85, 0.15); else this.el.pause();
   }
   rest(v) { if (!this.c || !this.on) return; if (v) { this.el.pause(); this.c.suspend(); } else this.enable(true); }
   water(u) { if (this.c && Math.abs(u - this.under) > 0.01) { this.under = u; this.lp.frequency.setTargetAtTime(19000 * Math.pow(620 / 19000, u), this.c.currentTime, 0.12); } }

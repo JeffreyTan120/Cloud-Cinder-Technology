@@ -14,7 +14,7 @@ export class Sound {
   }
   get live() { return this.on && !!this.c && this.c.state === 'running'; }
   // On from the start. Browsers hold sound back until the first tap, click or key, so it waits for that and fades in.
-  start() { if (this.live) return; this.on = true; if (!this.c) { this.make(new (window.AudioContext || window.webkitAudioContext)()); this.c.onstatechange = () => { if (this.live) this.fade(0.8, 1.1); this.told && this.told(); }; } this.c.resume().catch(() => {}); }
+  start() { if (this.live) return; this.on = true; if (!this.c) { this.make(new (window.AudioContext || window.webkitAudioContext)()); this.c.onstatechange = () => { if (this.live) this.fade(0.8, 0.3); this.told && this.told(); }; } this.c.resume().catch(() => {}); }
   fade(v, k) { const p = this.out.gain, t = this.c.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(v, t, k); }
   stop() { this.on = false; if (!this.c) return; this.fade(0, 0.2); setTimeout(() => { if (!this.on) this.c.suspend(); }, 1500); }
   // x: where in the fall; k: hold; r: rush

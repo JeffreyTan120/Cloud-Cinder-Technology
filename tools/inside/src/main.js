@@ -69,10 +69,13 @@ function boot() {
   const tap = () => { const m = mod(Math.floor(x + 0.08)); if (m === 2 && om === 0) ot = 0; else { down = 1; setTimeout(() => { if (!pt) down = 0; }, 260); } };
   if (touch) { addEventListener('contextmenu', e => e.preventDefault()); $('#how').textContent = 'Swipe up to fall in.'; } document.addEventListener('gesturestart', e => e.preventDefault());
   addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key, b = e.target.closest && e.target.closest('button, a'); if (k === ' ' && b) return; const s = { ArrowDown: 0.12, ArrowUp: -0.12, PageDown: 0.5, PageUp: -0.5, ' ': 0.3, ArrowRight: 1, ArrowLeft: -1 }[k]; if (s === undefined) return; e.preventDefault(); if (Math.abs(s) === 1) go(mod(Math.round(x - 0.3) + s)); else push(s); });
-  const sb = $('#snd'), keep = v => { try { localStorage.setItem('sound', v); } catch {} }; let want = true; try { want = localStorage.getItem('sound') !== 'off'; } catch {}
-  const label = () => { sb.setAttribute('aria-pressed', want); sb.classList.toggle('live', want && snd.live); sb.lastElementChild.textContent = want ? 'Sound on' : 'Sound off'; }; snd.told = label; label();
-  sb.onclick = () => { if (want && asked && !fresh) { want = false; snd.stop(); } else { want = asked = true; snd.at = x; snd.start(); } fresh = false; keep(want ? 'on' : 'off'); label(); }; let fresh = false, asked = false;
-  const wake = e => { if (!want || snd.live) return; if (e && !asked && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { asked = true; fresh = sb.contains(e.target); } snd.at = x; snd.start(); label(); }; ['pointerdown', 'pointerup', 'keydown', 'touchend'].forEach(n => addEventListener(n, wake, { capture: true, passive: true })); setTimeout(wake, 900);
+  // The button says what is really happening: "Click for sound" until something is heard (browsers hold sound back until the first tap,
+  // click or key), then "Sound on". A press does what the button said at that moment. Turning it off is remembered, on both showcase pages.
+  const sb = $('#snd'), keep = v => { try { localStorage.setItem('sound', v); } catch {} }; let want = true, shown = '', pressed = null; try { want = localStorage.getItem('sound') !== 'off'; } catch {}
+  const label = () => { const s = !want ? 'off' : snd.live ? 'live' : 'ask'; if (s === shown) return; shown = s; sb.className = s; sb.setAttribute('aria-pressed', s === 'live'); sb.lastElementChild.textContent = s === 'live' ? 'Sound on' : s === 'off' ? 'Sound off' : touch ? 'Tap for sound' : 'Click for sound'; };
+  const wake = e => { if (e && (e.type === 'pointerdown' || e.type === 'keydown')) pressed = sb.contains(e.target) ? shown : null; if (want && !snd.live) snd.start(); }; ['pointerdown', 'pointerup', 'keydown', 'touchend'].forEach(n => addEventListener(n, wake, { capture: true, passive: true }));
+  sb.addEventListener('click', () => { want = (pressed || shown) !== 'live'; pressed = null; keep(want ? 'on' : 'off'); if (want) snd.start(); else snd.stop(); label(); });
+  snd.told = label; label(); setTimeout(wake, 900);
   document.addEventListener('visibilitychange', () => { last = 0; if (snd.c && snd.on) document.hidden ? snd.c.suspend() : snd.c.resume(); });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); frozen = true; }); canvas.addEventListener('webglcontextrestored', () => location.reload());
 
