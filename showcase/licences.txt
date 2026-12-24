@@ -1,4 +1,4 @@
-This page uses the following open source work.
+These pages use the following open source work.
 
 three.js
 https://threejs.org

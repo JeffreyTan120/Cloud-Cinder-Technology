@@ -76,13 +76,15 @@
   @media (max-width: 400px) { #snd { padding: 0 14px; gap: 9px; letter-spacing: .06em; } }
   @media (max-height: 520px) { .cap { bottom: 18px; } h1 { font-size: 32px; } h2 { font-size: 22px; } .cap .eq { display: none; } #rail button { height: 20px; } }
   @media (prefers-reduced-motion: reduce) { #snd b i, #load i { animation: none !important; } }
+  .sh { position: relative; font-size: 13px; } .sh summary { list-style: none; cursor: pointer; padding: 13px 0; color: rgba(255,255,255,.84); text-shadow: 0 1px 14px rgba(3,6,9,.7); } .sh summary::-webkit-details-marker { display: none; } .sh summary:hover, .sh[open] summary { color: #fff; }
+  .sh nav { position: absolute; right: -14px; top: 46px; display: grid; min-width: 232px; padding: 8px 0; background: rgba(9,12,17,.86); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); } .sh nav a { display: block; padding: 12px 18px; font-size: 14px; text-decoration: none; color: rgba(255,255,255,.86); border: 0; text-shadow: none; white-space: nowrap; } .sh nav a:hover, .sh nav a:focus-visible { color: #fff; background: rgba(255,255,255,.07); } .sh nav a[aria-current] { color: #ffb070; }
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="An endless zoom. Scroll or use the arrow keys to move, press and hold to stir."></canvas>
 <header>
   <a class="brand" href="../../"><img src="../../logo.svg" alt="Cloud Cinder Technology"><span>Cloud Cinder Technology</span></a>
-  <div class="hr"><a href="../">The dragon</a><button id="snd" type="button" aria-pressed="false"><b aria-hidden="true"><i></i><i></i><i></i><i></i></b><span>Click for sound</span></button></div>
+  <div class="hr"><details class="sh" id="sh"><summary>Showcases</summary><nav aria-label="Showcases"><a href="../">The dragon in the cloud</a><a href="../drift/">A small cloud stopped by</a><a href="../train/">The night train</a><a href="../planet/">A very small planet</a><a href="./" aria-current="page">Inside the cinder</a></nav></details><button id="snd" type="button" aria-pressed="false"><b aria-hidden="true"><i></i><i></i><i></i><i></i></b><span>Click for sound</span></button></div>
 </header>
 <div id="scrim"></div>
 <main>
@@ -98,12 +100,13 @@
   <section class="cap" data-e="7"><h2>A world</h2><p>Blue by day and red at dusk, for one reason: short waves scatter more.</p><p class="eq">I ∝ 1&hairsp;/&hairsp;λ⁴</p></section>
   <section class="cap" data-e="4"><h2>Mountains</h2><p>While you were looking at the coal, rain fell here. The rivers carved these valleys.</p><p class="eq">∂h/∂t = −K&hairsp;(C − s)</p></section>
   <section class="cap" data-e="0"><h2>A fire</h2><p>The flames are moving air, solved again for every frame. And in the fire, a cinder.</p><p class="eq">∂u/∂t + (u·∇)u = −∇p&hairsp;/&hairsp;ρ + gβΔT</p></section>
-  <section class="cap mid" id="again"><h2>The same cinder.</h2><p>All of it is 39&nbsp;KB of code, computed as you fell. No pictures, no models, no recordings.</p><p class="end"><a href="../">The dragon</a><a href="../wings/">The next dragon</a><a href="../../">Cloud Cinder home</a><a href="mailto:support@cloudcinder.com">support@cloudcinder.com</a></p></section>
+  <section class="cap mid" id="again"><h2>The same cinder.</h2><p>All of it is 39&nbsp;KB of code, computed as you fell. No pictures, no models, no recordings.</p><p class="end"><a href="../">The dragon</a><a href="../drift/">A small cloud stopped by</a><a href="../../">Cloud Cinder home</a><a href="mailto:support@cloudcinder.com">support@cloudcinder.com</a></p></section>
 </main>
 <div id="size" aria-hidden="true"></div>
 <nav aria-label="Worlds"><ul id="rail"></ul></nav>
 <div id="sorry"><h2>There is a universe in the cinder.</h2><p>This page needs WebGL 2 and a graphics card to come alive.</p></div>
 <div id="load" role="status" aria-label="Loading"><i></i></div>
 <script type="module" src="app.js?v=ae519bcb"></script>
+<script>addEventListener('pointerdown', e => { const d = document.getElementById('sh'); if (d.open && !d.contains(e.target)) d.open = false; }, true); addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('sh').open = false; });</script>
 </body>
 </html>
