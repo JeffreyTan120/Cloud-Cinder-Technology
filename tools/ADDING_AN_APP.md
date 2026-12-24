@@ -1,6 +1,7 @@
 # Adding or changing an app on cloudcinder.com
 
 Every app shows in **two places**: the home page list and the showcase. Change both, always.
+The second showcase, `/showcase/inside/` (source: `tools/inside/`), holds no apps: nothing to change there.
 `tools/` and `*.md` are not published, and the repository is public: no private paths, keys or account names in here.
 
 ## What happened, and what to change
