@@ -115,7 +115,7 @@ async function boot() {
   const readScroll = () => { const m = root.scrollHeight - innerHeight; Pt = m > 0 ? clamp(scrollY / m, 0, 1) : 0; }; addEventListener('scroll', readScroll, { passive: true }); readScroll(); P = Pt;
   addEventListener('pointermove', e => { mouse.x = e.clientX / W * 2 - 1; mouse.y = 1 - e.clientY / H * 2; mouse.on = true; }, { passive: true });
   addEventListener('pointerdown', e => { if (e.target.closest('a,button,input,form')) return; mouse.x = e.clientX / W * 2 - 1; mouse.y = 1 - e.clientY / H * 2; mouse.on = mouse.down = true; sound.wake(); touchToy(true); }, { passive: true });
-  ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, () => { mouse.down = false; if (touch) mouse.on = false; }, { passive: true })); document.addEventListener('pointerleave', () => { mouse.on = false; });
+  ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, () => { mouse.down = false; if (touch) mouse.on = false; }, { passive: true })); document.addEventListener('pointerleave', () => { mouse.on = false; }); addEventListener('contextmenu', e => { if (touch && !e.target.closest('a,input')) e.preventDefault(); });
   const sb = $('#snd'); sb.addEventListener('click', async () => { await sound.enable(!sound.on); sb.setAttribute('aria-pressed', sound.on); sb.querySelector('span').textContent = sound.on ? 'Sound on' : 'Sound off'; });
   document.addEventListener('visibilitychange', () => { last = 0; if (sound.c) document.hidden ? sound.c.suspend() : sound.on && sound.c.resume(); });
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { size(); readScroll(); }, 120); });
@@ -137,7 +137,7 @@ async function boot() {
       if (i === 3) { const n = Math.floor(x / 0.62 + 4); if (n >= 0 && n < 8 && Math.abs(y) < SLAB_H.y - 0.3) { hit += n; if (hit !== lastCell || press) { keyV[n] = 1; sound.tone(KEYS[n]); } } }
       if (i === 0 && press) { wm = 1; }
     }
-    lastCell = hit; canvas.style.cursor = hit ? 'pointer' : '';
+    lastCell = hit; if (!touch) canvas.style.cursor = hit ? 'pointer' : '';
   }
   function kick() { boost = Math.max(boost, 0.12); }
   let capLow = 0, boost = 0, wi = 0, wm = 0, wnext = 1, hr = 0;
