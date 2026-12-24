@@ -92,7 +92,7 @@
   .close:hover, .close:focus-visible { border-color: #fff; }
   .sname { position: relative; height: 44px; margin-top: 18px; }
   .sname span { opacity: 0; position: absolute; left: 0; top: 0; font-size: 34px; font-weight: 300; letter-spacing: -.02em; text-shadow: 0 1px 18px rgba(4,6,10,.6); }
-  @media (max-width: 760px) { .hnav { display: none; } .hright { gap: 10px; } }
+  @media (max-width: 760px) { .hnav a:not([href="showcase/"]) { display: none; } .hnav a { letter-spacing: .14em; } .hright { gap: 12px; } }
   .hint { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 10px;
           font-size: 10px; letter-spacing: .34em; text-transform: uppercase; color: rgba(255,255,255,.5); opacity: var(--hint); pointer-events: none; }
   .hint i { width: 1px; height: 36px; background: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,0)); animation: fall 2.4s ease-in-out infinite; }
@@ -117,7 +117,8 @@
     h2 { margin-bottom: 22px; }
     .foot { margin-top: 36px; }
   }
-  @media (max-width: 480px) { .brand span { display: none; } }
+  @media (max-width: 640px) { .brand span { display: none; } }
+  @media (max-width: 359px) { .hnav a { letter-spacing: .04em; } header .contact { padding: 10px 12px; letter-spacing: .1em; } .hright { gap: 9px; } }
   @media (prefers-reduced-motion: reduce) { .hint i { animation: none; } #gl, .spanel, .spanel.open { transition: none; } }
 </style>
 </head>
@@ -233,6 +234,7 @@
     <nav class="hnav" aria-label="Sections">
       <a href="#apps">Our apps</a>
       <a href="#about">About us</a>
+      <a href="showcase/">Showcase</a>
     </nav>
     <a class="contact" href="#contact">Contact</a>
     <button class="burger" id="burger" type="button" aria-label="Show the seasons" aria-expanded="false" aria-controls="spanel"><i></i><i></i><i></i></button>
