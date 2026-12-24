@@ -41,7 +41,7 @@
   #snd:hover { border-color: #fff; }
   #snd b { display: flex; gap: 3px; align-items: center; height: 12px; }
   #snd b i { width: 1.5px; height: 100%; background: currentColor; transform: scaleY(.2); }
-  #snd[aria-pressed="true"] b i { animation: eq 1.1s ease-in-out infinite alternate; }
+  #snd.live b i { animation: eq 1.1s ease-in-out infinite alternate; }
   #snd b i:nth-child(2) { animation-delay: -.5s !important; } #snd b i:nth-child(3) { animation-delay: -.9s !important; } #snd b i:nth-child(4) { animation-delay: -.2s !important; }
   @keyframes eq { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
 
@@ -98,7 +98,7 @@
 <canvas id="c" aria-hidden="true"></canvas>
 <header>
   <a class="brand" href="../"><img src="../logo.svg" alt=""><span>Cloud Cinder Technology</span></a>
-  <div class="hr"><a href="inside/">Inside the cinder</a><button id="snd" type="button" aria-pressed="false"><b aria-hidden="true"><i></i><i></i><i></i><i></i></b><span>Sound off</span></button></div>
+  <div class="hr"><a href="inside/">Inside the cinder</a><button id="snd" type="button" aria-pressed="true" aria-label="Sound"><b aria-hidden="true"><i></i><i></i><i></i><i></i></b><span>Sound on</span></button></div>
 </header>
 <div id="rail" aria-hidden="true"><i></i></div>
 

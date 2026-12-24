@@ -114,10 +114,14 @@ async function boot() {
   const mouse = { x: 0, y: 0, px: 0, py: 0, sx: 0, sy: 0, vx: 0, vy: 0, on: false, down: false }; const cinP = V(0, 0, 0), sound = new Sound(base + 'score.mp3');
   const readScroll = () => { const m = root.scrollHeight - innerHeight; Pt = m > 0 ? clamp(scrollY / m, 0, 1) : 0; }; addEventListener('scroll', readScroll, { passive: true }); readScroll(); P = Pt;
   addEventListener('pointermove', e => { mouse.x = e.clientX / W * 2 - 1; mouse.y = 1 - e.clientY / H * 2; mouse.on = true; }, { passive: true });
-  addEventListener('pointerdown', e => { if (e.target.closest('a,button,input,form')) return; mouse.x = e.clientX / W * 2 - 1; mouse.y = 1 - e.clientY / H * 2; mouse.on = mouse.down = true; sound.wake(); touchToy(true); }, { passive: true });
+  addEventListener('pointerdown', e => { if (e.target.closest('a,button,input,form')) return; mouse.x = e.clientX / W * 2 - 1; mouse.y = 1 - e.clientY / H * 2; mouse.on = mouse.down = true; touchToy(true); }, { passive: true });
   ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, () => { mouse.down = false; if (touch) mouse.on = false; }, { passive: true })); document.addEventListener('pointerleave', () => { mouse.on = false; }); addEventListener('contextmenu', e => { if (touch && !e.target.closest('a,input')) e.preventDefault(); });
-  const sb = $('#snd'); sb.addEventListener('click', async () => { await sound.enable(!sound.on); sb.setAttribute('aria-pressed', sound.on); sb.querySelector('span').textContent = sound.on ? 'Sound on' : 'Sound off'; });
-  document.addEventListener('visibilitychange', () => { last = 0; if (sound.c) document.hidden ? sound.c.suspend() : sound.on && sound.c.resume(); });
+  // On from the start. Browsers hold sound back until the first tap, click or key. Turning it off is remembered, on both showcase pages.
+  const sb = $('#snd'), keep = v => { try { localStorage.setItem('sound', v); } catch {} }; let want = true, fresh = false, asked = false; try { want = localStorage.getItem('sound') !== 'off'; } catch {}
+  const label = () => { sb.setAttribute('aria-pressed', want); sb.classList.toggle('live', want && sound.live); sb.querySelector('span').textContent = want ? 'Sound on' : 'Sound off'; }; sound.told = label; label();
+  sb.addEventListener('click', () => { if (want && asked && !fresh) { want = false; sound.enable(false); } else { want = asked = true; sound.enable(true); } fresh = false; keep(want ? 'on' : 'off'); label(); });
+  const wake = e => { if (!want || sound.live) return; if (e && !asked && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { asked = true; fresh = sb.contains(e.target); } sound.enable(true); }; ['pointerdown', 'pointerup', 'keydown', 'touchend'].forEach(n => addEventListener(n, wake, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { last = 0; sound.rest(document.hidden); });
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { size(); readScroll(); }, 120); });
 
   const say = $('#say'), form = $('#sayf');

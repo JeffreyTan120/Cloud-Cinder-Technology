@@ -17,4 +17,5 @@ Test build with the `window.__sc` hooks: `OUT=<folder> node build.mjs --dev` (ne
 Tests, headless, no window: `test/visit.mjs` (what a visitor does) and `test/shot.mjs` (exact moments of a test build).
 
 Tiers: 0 touch devices, 1 integrated graphics, 2 the rest. The resolution also adapts to the measured frame time.
-Without WebGL 2 the page shows `showcase/a/share.jpg`. Sound is off until the visitor turns it on.
+Without WebGL 2 the page shows `showcase/a/share.jpg`. Sound is on by default: browsers hold it
+back until the first tap, click or key, and turning it off is remembered (both showcase pages share the choice).
