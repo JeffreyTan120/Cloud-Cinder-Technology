@@ -9,8 +9,12 @@ grains, passes four glass slabs (one per app, each a small working toy), rises i
 - `src/dragon.js` skin, hair and motion. `src/embers.js` grains (up to 1M, simulated on the GPU). `src/post.js` bloom and grade.
 - `bake/`: turns the source models into the files in `showcase/a/` (cloud volume, dragon, noise).
 
+**A new app, or an app that changed: follow `../ADDING_AN_APP.md`.**
+
 Build: `npm install`, then `node build.mjs` (writes `../../showcase/index.html` and `app.js`).
 Test build with the `window.__sc` hooks: `OUT=<folder> node build.mjs --dev` (never ship it).
+
+Tests, headless, no window: `test/visit.mjs` (what a visitor does) and `test/shot.mjs` (exact moments of a test build).
 
 Tiers: 0 touch devices, 1 integrated graphics, 2 the rest. The resolution also adapts to the measured frame time.
 Without WebGL 2 the page shows `showcase/a/share.jpg`. Sound is off until the visitor turns it on.
