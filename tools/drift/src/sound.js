@@ -1,7 +1,7 @@
 // Everything heard: one piece of music per sky, rain, wind, the toys. Nothing starts before the visitor's first press.
 import { FX, PIANO } from './table.js';
 const rnd = (a, b) => a + Math.random() * (b - a), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const TRACK = ['lantern', 'lantern', 'lantern', 'pop', null, 'lantern'], VOL = [0.50, 0.62, 0.56, 0.55, 0, 0.60], FROM = [0.03, 0.03, 0.03, 9, 0, 0.03];
+const TRACK = ['wake', 'lantern', 'drift', 'pop', null, 'dawn'], VOL = [0.58, 0.60, 0.56, 0.55, 0, 0.62], FROM = [0.03, 0.03, 0.03, 9, 0, 0.03];
 export class Sound {
   constructor() { this.on = false; this.want = []; this.t = 0; this.bufs = {}; this.src = {}; this.seen = {}; }
   get live() { return !!this.c && this.on && this.c.state === 'running'; }
