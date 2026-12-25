@@ -17,7 +17,7 @@ all four phones stand in the sky as links. Everything is calm: no roars, no fire
 | `src/lanterns.js` `words.js` `pulse.js` `pop.js` `keys.js` | one file per app |
 | `src/gate.js` | a phone: its screen shows the app, then opens onto the next world |
 | `src/sound.js` `table.js` | music per world, small sounds (`table.js` is written by `bake/voice.py`) |
-| `bake/` | makes the files in `showcase/drift/a/`. Only needed when one of them changes; each script says what it wants |
+| `bake/` | makes the files in `showcase/drift/a/`. Only needed when one of them changes; each script says what it wants. The chinchilla: `node bake/chin_pack.mjs <chinchilla.glb> <chinchilla_fur.glb>` (moves and body from the first, every hair from the second; `strands.mjs` reads the hairs) |
 
 A world is an object with `root` (what to draw), `pal` (its light), `flow` (how far it has scrolled past), `update(dt, S)`,
 and when it has them `tap(ray, S)`, `key(event, S)`, `low(eye)` (the ground under the camera). Forward is -Z; the chinchilla
